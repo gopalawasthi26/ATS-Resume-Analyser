@@ -5,9 +5,8 @@ from resume_parser import extract_text_from_pdf
 from analyzer import calculate_score
 from groq import Groq
 
-
 load_dotenv()
-# ─── PAGE CONFIG ────────────────────────────────────────────────────────────────
+
 st.set_page_config(
     page_title="ATS Resume Analyzer",
     page_icon="🚀",
@@ -15,10 +14,8 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# ─── CONFIGURE GROQ ─────────────────────────────────────────────────────────────
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
-# ─── CSS ────────────────────────────────────────────────────────────────────────
 page_style = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
@@ -90,17 +87,29 @@ def score_meter(score: int) -> str:
     </div>"""
 
 
-# ─── HEADER ─────────────────────────────────────────────────────────────────────
 st.markdown("<div style='height:32px'></div>", unsafe_allow_html=True)
 st.markdown("<h1>🚀 AI-Powered <span style='color:#00ffb3;text-shadow:0 0 24px rgba(0,255,179,0.55)'>ATS</span> Resume Analyzer</h1>", unsafe_allow_html=True)
 st.markdown("<p style='text-align:center; color:rgba(255,255,255,0.4) !important; font-size:14px !important; margin-top:6px; margin-bottom:36px;'>Upload your resume &amp; paste the job description — get instant ATS score &amp; AI suggestions</p>", unsafe_allow_html=True)
 
-# ─── INPUT SECTION ──────────────────────────────────────────────────────────────
 col1, col2 = st.columns([1, 2], gap="large")
 
 with col1:
     st.markdown("<p style='color:#00ffb3 !important; font-weight:700 !important; font-size:12px !important; letter-spacing:1.2px; text-transform:uppercase; margin-bottom:8px;'>📄 Upload Resume (PDF)</p>", unsafe_allow_html=True)
-    uploaded_file = st.file_uploader(label="Upload Resume", type="pdf", label_visibility="collapsed")
+    uploaded_file = st.file_uploader(
+        label="Upload Resume",
+        type=["pdf"],
+        label_visibility="collapsed",
+        accept_multiple_files=False,
+    )
+    st.markdown("""
+        <script>
+        const uploader = window.parent.document.querySelector('input[type="file"]');
+        if (uploader) {
+            uploader.setAttribute('accept', 'application/pdf,.pdf');
+            uploader.removeAttribute('capture');
+        }
+        </script>
+    """, unsafe_allow_html=True)
 
 with col2:
     st.markdown("<p style='color:#00ffb3 !important; font-weight:700 !important; font-size:12px !important; letter-spacing:1.2px; text-transform:uppercase; margin-bottom:8px;'>📝 Paste Job Description</p>", unsafe_allow_html=True)
@@ -114,7 +123,6 @@ with btn_col:
 
 st.markdown("<div style='height:24px'></div>", unsafe_allow_html=True)
 
-# ─── RESULTS ────────────────────────────────────────────────────────────────────
 if analyze_clicked:
     if not uploaded_file:
         st.warning("⚠️  Please upload your resume PDF first.")
@@ -133,7 +141,6 @@ if analyze_clicked:
         with kw2:
             result_card("❌  Missing Keywords", badge_list(missing, "#ff6b7a", "rgba(255,107,122,0.12)", "rgba(255,107,122,0.3)"), accent="#ff6b7a")
 
-        # ── AI Feedback via Groq ─────────────────────────────────────────────────
         with st.spinner("Getting AI feedback…"):
             try:
                 prompt = (
